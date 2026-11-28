@@ -41,10 +41,13 @@ class TecoSensor(CoordinatorEntity, SensorEntity):
     def _update_from_face(self) -> None:
         face = self._face()
         self._attr_name = face.get("name") or self._path
-        device_class, native_unit, precision = UNIT2DEVICE_CLASS[face.get("unit", "0")]
-        self._attr_device_class = device_class
-        self._attr_native_unit_of_measurement = native_unit
-        self._attr_suggested_display_precision = precision
+        unit = UNIT2DEVICE_CLASS.get(face.get("unit", "0"))
+        # After RUN the PLC publishes the type's initial unit ("°C") for one scan: keep the last known one.
+        if unit is None and not getattr(self, "_unit_known", False):
+            unit = UNIT2DEVICE_CLASS["0"]
+        if unit is not None:
+            self._unit_known = face.get("unit", "0") in UNIT2DEVICE_CLASS
+            self._attr_device_class, self._attr_native_unit_of_measurement, self._attr_suggested_display_precision = unit
         serial = face.get("_serial", "unknown")
         key = face.get("key")
         kind = int(face.get("kind", 2))

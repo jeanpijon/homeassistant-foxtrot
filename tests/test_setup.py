@@ -229,6 +229,19 @@ async def test_a_program_that_drops_objects_reloads_the_entry(hass, entry, plc):
     assert "ha_livingroom_co2" not in coordinator(hass, entry).data
 
 
+async def test_a_unit_the_integration_does_not_know_keeps_the_sensors_unit(hass, entry, plc):
+    # After RUN the PLC publishes the type's initial unit ("°C") for one scan before the program sets "1".
+    await start(hass, entry)
+    plc.push(f"{AIR}.unit", "\u00b0C")
+    plc.push(f"{AIR}.value", 22.5)
+    await until(hass, lambda: state_of(hass, entry, "sensor", AIR).state == "22.5")
+    assert state_of(hass, entry, "sensor", AIR).attributes["unit_of_measurement"] == "\u00b0C"
+    assert state_of(hass, entry, "sensor", AIR).attributes["device_class"] == "temperature"
+    plc.push(f"{AIR}.unit", "1")
+    plc.push(f"{AIR}.value", 22.0)
+    await until(hass, lambda: state_of(hass, entry, "sensor", AIR).state == "22.0")
+
+
 async def test_a_refresh_while_connected_rereads_without_reconnecting(hass, entry, plc):
     await start(hass, entry)
     assert plc.connections_made == 1
