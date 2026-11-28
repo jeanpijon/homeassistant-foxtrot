@@ -87,6 +87,17 @@ async def test_a_new_mode_temperature_is_loaded_by_the_plc_and_shown(hass, entry
     assert any(c.lower().startswith(f"set:{PREFIX}.gtsap1_tpw_update") for c in plc.commands)
 
 
+async def test_a_value_the_program_already_has_is_not_written(hass, entry, plc):
+    # Live on a CP-2000: a program with unchanged content is taken (the .APP file disappears) but its
+    # CRC stays, so waiting for the CRC to move would end in a false "did not load" error.
+    await start(hass, entry)
+    entity_id, _ = temperature(hass, entry, 3)                      # 24.0 already
+    before = len(plc.commands)
+    await hass.services.async_call(NUMBER, SET_NUMBER, {ATTR_ENTITY_ID: entity_id, ATTR_VALUE: 24.0}, blocking=True)
+    sent = [c.lower() for c in plc.commands[before:]]
+    assert not any(c.startswith("writefile") or "gtsap1_tpw_update" in c for c in sent)
+
+
 async def test_a_holiday_is_written_into_the_program(hass, entry, plc):
     await start(hass, entry)
     entity_id, _ = holiday(hass, entry, 0)

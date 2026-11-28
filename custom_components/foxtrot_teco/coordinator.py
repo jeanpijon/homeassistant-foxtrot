@@ -288,6 +288,8 @@ class FoxtrotCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             path = self.tpw(prefix, "file")
             if not path:
                 raise HomeAssistantError(f"the PLC does not name a program file for {prefix}")
+            if self.programs.get(prefix) == program:
+                return      # it runs this already: the PLC would take the file but its CRC cannot move
             crc = self.tpw(prefix, "crc")
             try:
                 await self.client.write_file(path.rsplit(".", 1)[0] + ".APP", program.dumps())
