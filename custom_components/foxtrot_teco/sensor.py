@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -29,6 +29,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
 class TecoSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
+    _attr_state_class = SensorStateClass.MEASUREMENT    # Home Assistant keeps hourly statistics beyond the recorder's purge
 
     def __init__(self, coordinator, var_path: str):
         super().__init__(coordinator)

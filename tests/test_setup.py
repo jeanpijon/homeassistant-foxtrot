@@ -229,6 +229,13 @@ async def test_a_program_that_drops_objects_reloads_the_entry(hass, entry, plc):
     assert "ha_livingroom_co2" not in coordinator(hass, entry).data
 
 
+async def test_sensors_are_measurements_so_home_assistant_keeps_long_term_statistics(hass, entry):
+    await start(hass, entry)
+    for var, face in SAMPLES.items():
+        if face["kind"] == 2:
+            assert state_of(hass, entry, "sensor", var).attributes["state_class"] == "measurement"
+
+
 async def test_a_unit_the_integration_does_not_know_keeps_the_sensors_unit(hass, entry, plc):
     # After RUN the PLC publishes the type's initial unit ("°C") for one scan before the program sets "1".
     await start(hass, entry)
