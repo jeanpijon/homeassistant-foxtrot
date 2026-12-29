@@ -31,8 +31,9 @@ KIND_NONE = 0
 KIND_CLIMATE = 1
 KIND_SENSOR = 2
 KIND_SWITCH = 3
+KIND_LIGHT = 4
 
 PLATFORMS = [Platform.CLIMATE, Platform.SENSOR, Platform.SWITCH, Platform.BINARY_SENSOR, Platform.NUMBER,
-             Platform.DATE]
+             Platform.DATE, Platform.LIGHT]
 
 UNIT2DEVICE_CLASS = {"0": (None, None,0),"1": (SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS,1), "2": (SensorDeviceClass.HUMIDITY, "%",0), "3": (SensorDeviceClass.CO2, "ppm",0)}

@@ -21,6 +21,15 @@
         "key": "STRING"
       }
     },
+    "T_HA_Light": {
+      "kind": 4,
+      "fields": {
+        "name": "STRING",
+        "kind": "INT",
+        "state": "BOOL",
+        "key": "STRING"
+      }
+    },
     "T_HA_Climate": {
       "kind": 1,
       "fields": {
@@ -71,6 +80,12 @@
       "state": false,
       "writable": false,
       "key": "heating_demand"
+    },
+    "ha_perimeter_lights": {
+      "name": "",
+      "kind": 4,
+      "state": false,
+      "key": "perimeter_lights"
     },
     "ha_livingroom_climate": {
       "unit": "",

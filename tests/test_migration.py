@@ -55,6 +55,8 @@ async def test_serial_entities_and_device_survive_and_credentials_are_gone(hass,
                                          name=f"Foxtrot {SERIAL}")
     old_ids = {}
     for var, face in SAMPLES.items():
+        if face["kind"] == 4:        # lights came with 2.2.0, 1.x never registered one
+            continue
         domain = {1: "climate", 2: "sensor", 3: "binary_sensor"}[face["kind"]]
         uid = make_unique_id(SERIAL, face["kind"], face["key"], var)
         old_ids[uid] = entities.async_get_or_create(domain, DOMAIN, uid, config_entry=entry,
@@ -68,7 +70,8 @@ async def test_serial_entities_and_device_survive_and_credentials_are_gone(hass,
     assert entry.data == {"host": "127.0.0.1", "port": plc.port, "serial": SERIAL}
     assert entry.unique_id == f"{DOMAIN}:127.0.0.1:{plc.port}"
     registered = er.async_entries_for_config_entry(entities, entry.entry_id)
-    assert {e.unique_id: e.entity_id for e in registered} == old_ids          # nothing new, nothing lost
+    # nothing lost, nothing new (a light is new: 1.x had none)
+    assert {e.unique_id: e.entity_id for e in registered if e.domain != "light"} == old_ids
     assert all(hass.states.get(eid).state != "unavailable" for eid in old_ids.values())
 
     assert await hass.config_entries.async_unload(entry.entry_id)

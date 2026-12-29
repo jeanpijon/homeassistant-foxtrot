@@ -83,7 +83,7 @@ async def until(hass, check, timeout=3.0):
 
 def entity_id(hass, entry, domain, var):
     registry = er.async_get(hass)
-    kind = {"sensor": 2, "binary_sensor": 3, "switch": 3, "climate": 1}[domain]
+    kind = {"sensor": 2, "binary_sensor": 3, "switch": 3, "climate": 1, "light": 4}[domain]
     key = SAMPLES.get(var, {}).get("key") or var
     if var == "ha_garage_light":
         key = "garage_light"
@@ -292,6 +292,55 @@ async def test_a_write_the_plc_refuses_is_an_error(hass, entry, plc):
     eid = entity_id(hass, entry, "switch", "ha_garage_light")
     with pytest.raises(HomeAssistantError, match="did not take"):
         await hass.services.async_call("switch", "turn_on", {"entity_id": eid}, blocking=True)
+
+
+LIGHT = "ha_perimeter_lights"
+
+
+async def test_a_light_object_is_a_light_and_nothing_else(hass, entry):
+    await start(hass, entry)
+    assert state_of(hass, entry, "light", LIGHT).state == "off"
+    # kind 4 is not also offered as a switch or a binary sensor
+    assert entity_id(hass, entry, "switch", LIGHT) is None
+    assert entity_id(hass, entry, "binary_sensor", LIGHT) is None
+    assert state_of(hass, entry, "light", LIGHT).attributes["supported_color_modes"] == ["onoff"]
+
+
+async def test_a_light_is_written_to_the_plc(hass, entry, plc):
+    await start(hass, entry)
+    eid = entity_id(hass, entry, "light", LIGHT)
+    await hass.services.async_call("light", "turn_on", {"entity_id": eid}, blocking=True)
+    assert plc.variables["HA_PERIMETER_LIGHTS.STATE"][1] is True
+    await until(hass, lambda: hass.states.get(eid).state == "on")
+    await hass.services.async_call("light", "turn_off", {"entity_id": eid}, blocking=True)
+    assert plc.variables["HA_PERIMETER_LIGHTS.STATE"][1] is False
+    await until(hass, lambda: hass.states.get(eid).state == "off")
+
+
+async def test_a_flip_of_the_wall_switch_reaches_the_light(hass, entry, plc):
+    await start(hass, entry)
+    plc.push(f"{LIGHT}.state", True)       # the PLC program toggled it
+    await until(hass, lambda: state_of(hass, entry, "light", LIGHT).state == "on")
+    plc.push(f"{LIGHT}.state", False)
+    await until(hass, lambda: state_of(hass, entry, "light", LIGHT).state == "off")
+
+
+async def test_a_light_write_the_plc_refuses_is_an_error(hass, entry, plc):
+    await start(hass, entry)
+    plc.ignore_set = True
+    eid = entity_id(hass, entry, "light", LIGHT)
+    with pytest.raises(HomeAssistantError, match="did not take"):
+        await hass.services.async_call("light", "turn_on", {"entity_id": eid}, blocking=True)
+
+
+async def test_a_light_goes_unavailable_with_the_link(hass, entry, plc, monkeypatch):
+    monkeypatch.setattr(const, "PING_INTERVAL", 30)
+    await start(hass, entry)
+    plc.mute = True
+    eid = entity_id(hass, entry, "light", LIGHT)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call("light", "turn_on", {"entity_id": eid}, blocking=True)
+    await until(hass, lambda: hass.states.get(eid).state == "unavailable", timeout=2)
 
 
 async def test_unloading_closes_the_connection(hass, entry, plc):

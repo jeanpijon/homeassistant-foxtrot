@@ -222,7 +222,7 @@ def variables_from_contract(contract: dict, samples: dict | None = None) -> dict
     out: dict[str, tuple[str, Any]] = {}
     for obj, face in samples.items():
         kind = face["kind"]
-        type_name = {1: "T_HA_Climate", 2: "T_HA_Sensor", 3: "T_HA_Binary"}[kind]
+        type_name = {1: "T_HA_Climate", 2: "T_HA_Sensor", 3: "T_HA_Binary", 4: "T_HA_Light"}[kind]
         for field, plc_type in contract["types"][type_name]["fields"].items():
             if field in face:
                 out[f"{obj}.{field}"] = ("STRING[64]" if plc_type == "STRING" else plc_type, face[field])

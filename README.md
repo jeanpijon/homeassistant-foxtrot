@@ -41,6 +41,7 @@ On setup (and again on reload) the integration lists the PLC variables whose nam
 | 2 | `T_HA_Sensor` | `sensor`: `value`, with device class and unit from the `unit` code |
 | 3, `writable` false | `T_HA_Binary` | `binary_sensor`: `state` |
 | 3, `writable` true | `T_HA_Binary` | `switch`: `state` (on/off writes `state`) |
+| 4 | `T_HA_Light` | `light` (on/off only): `state`; on/off writes `state`, and a change made in the PLC (a wall switch) arrives by push |
 
 Sensor `unit` codes: `0` none, `1` °C (temperature), `2` % (humidity), `3` ppm (CO2).
 
@@ -100,6 +101,7 @@ The integration reads exactly these fields; the names and types come from the PL
 |---|---|
 | `T_HA_Sensor` (`kind` 2) | `name` STRING, `unit` STRING, `kind` INT, `value` REAL, `key` STRING |
 | `T_HA_Binary` (`kind` 3) | `name` STRING, `kind` INT, `state` BOOL, `writable` BOOL, `key` STRING |
+| `T_HA_Light` (`kind` 4) | `name` STRING, `kind` INT, `state` BOOL, `key` STRING |
 | `T_HA_Climate` (`kind` 1) | `unit` STRING, `kind` INT, `pv` REAL, `sp` REAL, `mode` INT, `writable_sp` BOOL, `writable_mode` BOOL, `key` STRING, `prog` STRING |
 
 Optional for the integration: `name` on climate objects, `device_class` on binary objects (it falls back to the variable name and no device class) and `prog` (without it a climate object has no presets). The time-program variables (`GTSAP1_TPW_*`) must be published in the same public file; iControlLib marks them `{PUBLIC_IFOX}` already. Variables must be published in the public file PLCComS serves, as described under Requirements. Minimal Structured Text:

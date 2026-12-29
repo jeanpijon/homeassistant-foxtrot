@@ -31,6 +31,7 @@ PLATFORM_TYPES = {
     "sensor.py": ["T_HA_Sensor"],
     "binary_sensor.py": ["T_HA_Binary"],
     "switch.py": ["T_HA_Binary"],
+    "light.py": ["T_HA_Light"],
     "climate.py": ["T_HA_Climate"],
 }
 INTERNAL = {"_serial", "_var_path", "_tpw"}  # added by the integration, not by the PLC
